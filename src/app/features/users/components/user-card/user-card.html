@@ -1,0 +1,63 @@
+<article
+  class="flex h-full flex-col rounded-xl bg-white dark:bg-gray-800 p-5 shadow-md transition hover:shadow-lg"
+  [class.opacity-75]="!user().active"
+  [class.ring-2]="selected()"
+  [class.ring-indigo-500]="selected()"
+  appHighlight
+>
+  <header class="mb-4 flex items-start justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div
+        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white shadow"
+        [ngStyle]="{ 'background-color': roleColors[user().role] }"
+      >
+        {{ user().name | initials }}
+      </div>
+      <div>
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ user().name | titlecase }}</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400">{{ user().email | lowercase }}</p>
+        <p class="mt-1 text-xs font-medium uppercase tracking-wide" [ngStyle]="{ color: roleColors[user().role] }">
+          {{ user().role }}
+        </p>
+      </div>
+    </div>
+    <span
+      class="shrink-0 rounded-full px-3 py-1 text-xs font-medium"
+      [ngClass]="user().active ? 'bg-green-100 text-green-800' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400'"
+    >
+      {{ user().active ? 'Actif' : 'Inactif' }}
+    </span>
+  </header>
+
+  <div class="mb-4 grid grid-cols-3 gap-2 text-center">
+    <div class="rounded-lg bg-amber-50 p-2">
+      <p class="text-xl font-bold text-amber-700">{{ todoCount() }}</p>
+      <p class="text-xs text-amber-800">À faire</p>
+    </div>
+    <div class="rounded-lg bg-blue-50 p-2">
+      <p class="text-xl font-bold text-blue-700">{{ inProgressCount() }}</p>
+      <p class="text-xs text-blue-800">En cours</p>
+    </div>
+    <div class="rounded-lg bg-green-50 p-2">
+      <p class="text-xl font-bold text-green-700">{{ doneCount() }}</p>
+      <p class="text-xs text-green-800">Terminées</p>
+    </div>
+  </div>
+
+  <div class="mb-4 flex-1 space-y-3">
+    @for (project of userProjects(); track project.id) {
+      <app-user-project-group [project]="project" [userId]="user().id"></app-user-project-group>
+    } @empty {
+      <app-empty-state message="Aucune tâche assignée." />
+    }
+  </div>
+
+  <button
+    type="button"
+    class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:bg-indigo-300"
+    [disabled]="selected()"
+    (click)="selectUser()"
+  >
+    {{ selected() ? 'Sélectionné' : 'Sélectionner' }}
+  </button>
+</article>

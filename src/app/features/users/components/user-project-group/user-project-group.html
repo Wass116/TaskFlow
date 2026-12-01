@@ -1,0 +1,9 @@
+<div class="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+  <div class="mb-2 flex items-center justify-between gap-2">
+    <h4 class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ project().name }}</h4>
+    <span class="rounded-full bg-gray-100 dark:bg-gray-700 px-2 py-0.5 text-xs text-gray-600 dark:text-gray-400">
+      {{ userTasks().length }} tâche(s)
+    </span>
+  </div>
+  <app-task-list [tasks]="userTasks()" [showAssignee]="false" [editable]="false"></app-task-list>
+</div>

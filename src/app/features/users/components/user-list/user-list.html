@@ -1,0 +1,44 @@
+<section class="space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <input
+      type="text"
+      placeholder="Rechercher un utilisateur..."
+      class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 sm:max-w-sm"
+      [(ngModel)]="searchTerm"
+    />
+    <p class="text-sm text-gray-500 dark:text-gray-400">{{ filteredUsers().length }} / {{ users().length }} utilisateur(s)</p>
+  </div>
+
+  <p class="text-xs text-gray-400">ProjectService id : <code class="font-mono">{{ projectService.id }}</code></p>
+
+  @for (error of [userService.error(), projectService.error()]; track $index) {
+    @if (error) {
+      <p class="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700" role="alert">{{ error }}</p>
+    }
+  }
+
+  @if (selectedUser(); as selected) {
+    <p class="rounded-lg bg-indigo-50 dark:bg-indigo-950/50 px-4 py-2 text-sm text-indigo-800 dark:text-indigo-200">
+      Utilisateur sélectionné : <strong>{{ selected.name }}</strong>
+    </p>
+  }
+
+  @if (loading()) {
+    <p class="py-8 text-center text-sm text-gray-500 dark:text-gray-400">Chargement des utilisateurs…</p>
+  } @else if (filteredUsers().length === 0) {
+    <app-empty-state
+      [message]="users().length === 0 ? 'Aucun utilisateur.' : 'Aucun utilisateur ne correspond à votre recherche.'"
+    />
+  } @else {
+    <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      @for (user of filteredUsers(); track user.id) {
+        <app-user-card
+          [user]="user"
+          [projects]="projects()"
+          [selected]="selectedUser()?.id === user.id"
+          (userSelected)="onUserSelected($event)"
+        ></app-user-card>
+      }
+    </div>
+  }
+</section>

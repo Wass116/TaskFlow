@@ -1,0 +1,85 @@
+<div
+  class="rounded-r-md border-l-4 bg-gray-50 dark:bg-gray-700/50 px-3 py-2"
+  [ngClass]="{
+    'border-amber-500': task().status === 'En attente',
+    'border-blue-500': task().status === 'En cours',
+    'border-green-500 opacity-80': task().status === 'Terminé',
+    'font-semibold': task().priority === 'Haute',
+  }"
+  appHighlight
+  appOverdue
+  [dueDate]="task().dueDate"
+  [done]="task().status === 'Terminé'"
+>
+  <div class="flex items-start justify-between gap-2">
+    <p class="text-sm text-gray-800 dark:text-gray-200" [class.line-through]="task().status === 'Terminé'">
+      {{ task().title }}
+    </p>
+    @if (editable()) {
+      <button
+        type="button"
+        class="shrink-0 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-0.5 text-xs font-normal text-gray-700 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-700"
+        [title]="'Passer à « ' + nextStatus() + ' »'"
+        (click)="changeStatus()"
+      >
+        → {{ nextStatus() }}
+      </button>
+      <button
+        type="button"
+        class="shrink-0 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-1.5 py-0.5 text-xs font-normal text-gray-500 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-700"
+        title="Modifier la tâche"
+        aria-label="Modifier la tâche"
+        (click)="taskEdit.emit(task())"
+      >
+        ✎
+      </button>
+      <button
+        type="button"
+        class="shrink-0 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-1.5 py-0.5 text-xs font-normal text-gray-500 dark:text-gray-400 hover:border-red-400 hover:bg-red-50 hover:text-red-600"
+        title="Supprimer la tâche"
+        aria-label="Supprimer la tâche"
+        (click)="deleteTask()"
+      >
+        ✕
+      </button>
+    }
+  </div>
+
+  @if (task().description; as description) {
+    <p class="mt-0.5 text-xs font-normal text-gray-500 dark:text-gray-400" [appTooltip]="description">
+      {{ description | truncate: 40 }}
+    </p>
+  }
+
+  <div class="mt-1 flex flex-wrap gap-2 text-xs font-normal">
+    <span class="rounded-full px-2 py-0.5" [class]="priorityClasses(task().priority)">
+      @switch (task().priority) {
+        @case ('Haute') { ▲ Haute }
+        @case ('Moyenne') { ● Moyenne }
+        @default { ▼ Basse }
+      }
+    </span>
+    <span class="rounded-full bg-white dark:bg-gray-800 px-2 py-0.5 text-gray-600 dark:text-gray-400">{{ task().status }}</span>
+    @if (showAssignee()) {
+      @if (assignee(); as user) {
+        <span class="inline-flex items-center gap-1 rounded-full bg-indigo-100 py-0.5 pl-0.5 pr-2 text-indigo-700">
+          <span class="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-[9px] font-bold text-white">
+            {{ user.name | initials }}
+          </span>
+          {{ user.name }}
+        </span>
+      } @else {
+        <span class="rounded-full bg-gray-200 dark:bg-gray-700 px-2 py-0.5 italic text-gray-500 dark:text-gray-400">Non assignée</span>
+      }
+    }
+  </div>
+
+  <p class="mt-1 flex items-center gap-1.5 text-xs font-normal text-gray-600 dark:text-gray-400">
+    <span class="inline-block h-2 w-2 rounded-full" [ngStyle]="{ 'background-color': dueColor() }"></span>
+    @if (task().dueDate; as dueDate) {
+      {{ dueDate | date: 'dd/MM/yyyy' }} · {{ dueDate | deadline }}
+    } @else {
+      <span class="italic">Aucune échéance</span>
+    }
+  </p>
+</div>

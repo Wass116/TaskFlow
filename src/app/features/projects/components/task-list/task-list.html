@@ -1,0 +1,17 @@
+<ul class="space-y-2">
+  @for (task of tasks(); track task.id) {
+    <li>
+      <app-task-item
+        [task]="task"
+        [assignee]="assigneeOf(task)"
+        [showAssignee]="showAssignee()"
+        [editable]="editable()"
+        (taskStatusChange)="onTaskStatusChange(task, $event)"
+        (taskDelete)="onTaskDelete($event)"
+        (taskEdit)="taskEdit.emit($event)"
+      />
+    </li>
+  } @empty {
+    <li class="text-sm italic text-gray-500 dark:text-gray-400">Aucune tâche.</li>
+  }
+</ul>

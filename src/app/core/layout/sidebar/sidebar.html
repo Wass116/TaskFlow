@@ -1,0 +1,13 @@
+<aside class="rounded-xl bg-white dark:bg-gray-800 p-4 shadow-md">
+  <h2 class="mb-3 text-sm font-semibold text-gray-700 dark:text-gray-300">Projets récents</h2>
+  <ol class="space-y-2">
+    @for (project of recent.recentProjects(); track project.id) {
+      <li class="flex items-center justify-between gap-2 rounded-md bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm">
+        <span class="truncate text-gray-800 dark:text-gray-200">{{ project.name }}</span>
+        <span class="shrink-0 text-xs text-gray-500 dark:text-gray-400">{{ project.status }}</span>
+      </li>
+    } @empty {
+      <li class="text-xs italic text-gray-500 dark:text-gray-400">Sélectionnez un projet pour le retrouver ici.</li>
+    }
+  </ol>
+</aside>
